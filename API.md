@@ -19,10 +19,8 @@
                 "recurrings": "…/v1/volumes/vol1/recurrings"
         },
         "actions": {
-                "delete": "…/v1/volumes/vol1/?action=delete",
                 "attach": "…/v1/volumes/vol1/?action=attach",
                 "detach": "…/v1/volumes/vol1/?action=detach",
-                "snapshot": "…/v1/volumes/vol1/?action=snapshot"
         },
         "controller": {
                 "id": "1i69",
