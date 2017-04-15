@@ -68,7 +68,7 @@ Volume Manager computes the state of a volume from NumberOfReplicas value, the p
 * Degraded: controller exists and 1 ≤ # of RW replicas < NumberOfReplicas
 * Faulted: no controller and all replicas are recorded with BadTimestamp
 
-### Failure cases:
+### Failure and recovery:
 * A replica becomes inaccessible or fails an IO operation
     * the replica is recorded as a bad replica
     * the replica is cleaned up after the StaleReplicaTimeout has passed
