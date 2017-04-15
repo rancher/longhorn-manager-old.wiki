@@ -398,7 +398,7 @@ Input example:
 
 ### `latestBgTaskStatus`
 
-Get the status of the latest background task (currently, only backups). The task may be in progress, finished successfully or . If no tasks were performed since the volume was attached, the output is empty. 
+Get the status of the latest background task (currently, only backups). The task may be in progress, finished successfully (`err` is null) or with an error. If no tasks were performed since the volume was attached, the output is empty. 
 
 Output example:
 
@@ -424,7 +424,7 @@ Output example:
 
 ### `bgTaskQueue`
 
-Get the current queue of submitted background tasks. The tasks in the queue are 
+Get the current queue of submitted background tasks. The task queue is kept in memory of the Longhorn Manager instance on the same host where the volume is attached. If that instance is lost (for any reason), the current executing task and the task queue are gone with it.
 
 Output example:
 
