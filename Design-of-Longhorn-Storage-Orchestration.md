@@ -16,7 +16,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 1. Create a new volume entry in the orchestrator
 2. Start all the necessary replicas according to the spec of the volume.
 3. Volume cannot be used in `Created` state. The user needs to `attach` the volume to a host to use it.
-   a. This is done automatically by volume drivers if it's used.
+    1. This is done automatically by volume drivers if it's used.
 
 ### Attach
 1. Attach a volume to a specified host will create the controller of the volume, connect them to the replicas of the volume.
