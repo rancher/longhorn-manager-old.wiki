@@ -42,25 +42,29 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 
 ## Maintain volume health:
 Volume Manager monitors all controllers on the same host. Every 5 seconds it checked the controller for replicas’ status. 
-* If there are no good replicas: 
-    * Stop monitoring the controller.
-    * Stop and remove the controller. 
-    * Stop the replicas (without destroying them). 
-* If the number of good replicas + the number of replicas in WO state is less than the volume’s NumberOfReplicas:
+1. If any replicas are in ERR state
+    * Remove ERR replicas from controller
+    * Mark the bad replicas using Orchestrator Plugin
+    * Stop the replica if it's not already stopped
+2. If at least one replica in RW state and any replica is in WO state:
+    * Skip the checking since we can only rebuild one replica(WO) at one time
+3. If all replicas are good but the number is smaller than the volume’s NumberOfReplicas.
     * Obtain a new replica (from Orchestrator Plugin). 
     * Add the new replica to the Controller in a new thread. 
     * Wait for the new replica to show up (in the controller status)
-* If the number of good replicas is greater than the volume’s NumberOfReplicas:
-    * Log it as a bug (the admin should get an alert)
-    * If any replicas are in ERR state
-    * Remove ERR replicas from controller
-    * Mark the bad replicas using Orchestrator Plugin
+4. If there are no good replicas: 
+    * Stop monitoring the controller.
+    * Stop and remove the controller. 
+    * Stop the replicas (without destroying them).
+5. If the number of good replicas is greater than the volume’s NumberOfReplicas:
+    * Log it as a bug, and notify the admin
 
 ### Clean up
 Periodically request Orchestrator Plugin to remove stale replicas for the volume.
 
 ### Volume state:
 Volume Manager computes the state of a volume from NumberOfReplicas value, the presence of the controller and the number of good (RW) replicas. 
+
 ##### States
 * Created: no controller and no replica
 * Detached: no controller and at least one replica is good (with no BadTimestamp)
@@ -74,7 +78,7 @@ Volume Manager computes the state of a volume from NumberOfReplicas value, the p
     * the replica is cleaned up after the StaleReplicaTimeout has passed
 * All replicas are down
     * the volume becomes faulted
-    * a user can try to recover by re-attaching the same volume later
+    * a user can try to recover by re-attaching the same volume later, a replica which most likely to have latest status will be chosen for the user
 * The Controller’s host goes down
     * the volume becomes detached
     * the remaining running replicas are stopped and restarted when we re-attach the volume
@@ -83,16 +87,6 @@ Volume Manager computes the state of a volume from NumberOfReplicas value, the p
 * The entire cluster goes down (after a complete power loss, for example.)
     * All volumes become detached
     * Volumes can be re-attached when containers restart
-* A replica goes bad when it is being rebuilt
-    * the replica is recorded as a bad replica
-    * the replica is cleaned up after the StaleReplicaTimeout has passed
-    * A new replica will be added to the controller and the rebuilding process will start.
-* A healthy replica goes bad when is it the source of a rebuild operation
-    * The rebuild process will fail
-    * The replica being rebuilt will be recorded as a bad replica
-    * The healthy replica will also be recorded as a bad replica
-    * If there’s still a healthy replica left, 2 rebuild processes can resume.
-    * If there are no healthy replicas left, the volume becomes faulted
 
 # Orchestrator Plugin
 It's the interface for the manager to control the lifecycle of longhorn containers.
