@@ -1,6 +1,6 @@
-The API endpoint is `http://<hostname>:9500/v1`
+The API endpoint is `http://<hostname>:9500/v1`.
 
-This API complies to [Specification for Rancher REST API implementation](https://github.com/rancher/api-spec). As such, it is a discoverable API, meaning that if accessed via a web browser, it will provide a nice HTML UI (the API UI) to help navigate the API. 
+This API complies to [Specification for Rancher REST API implementation](https://github.com/rancher/api-spec). As such, it is a discoverable API, meaning that if accessed via a web browser it will provide a nice HTML UI (the API UI) to help navigate the API. 
 
 The API schema is accessible at `http://<hostname>:9500/v1/schemas`. 
 
