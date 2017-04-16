@@ -15,7 +15,7 @@ Longhorn Manager uses Settings API to store and retrieve the global settings.
   - `nfs://hostname-or-ipaddr:/path/to/dir`
   - `s3://bucket-name/path`
 
-- `longhornImage` -- specifies the default docker image used to create individual Longhorn volumes. This is usually set to a default but can be overridden. Example: 
+- `engineImage` -- specifies the default docker image used to create individual Longhorn volumes. This is usually set to a default but can be overridden. Example: 
   - `rancher/longhorn:b016f2d`
 
 ## `GET /v1/settings`
@@ -82,7 +82,7 @@ Volumes have the following properties:
 - `numberOfReplicas` - number of the volume's replicas
 - `size` - the size of the volume
 - `staleReplicaTimeout` - timeout in minutes to preserve bad replicas
-- `longhornImage` - Longhorn Engine image used to create the volumes replicas and controller
+- `engineImage` - Longhorn Engine image used to create the volumes replicas and controller
 - `baseImage` (not implemented yet) - the image of the volume's starting state
 
 Each Longhorn volume normally has (at least) 2 replicas and (if attached) a controller.
@@ -161,7 +161,7 @@ Output example:
   "links": {
     "self": "http://localhost:9500/v1/volumes/vol1"
   },
-  "longhornImage": "rancher/longhorn:b016f2d",
+  "engineImage": "rancher/longhorn:b016f2d",
   "name": "vol1",
   "numberOfReplicas": 2,
   "replicas": [
