@@ -27,7 +27,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
     3. Start the selected set of replicas.
     4. Create the controller and connect it to the selected set of replicas.
     5. Wait for the Longhorn engine front-end (TCMU or tgt) to create the Longhorn device on the host.
-    6. Start monitoring the controller (see Maintain volume health). 
+    6. Controller will not be monitored by the volume manager running on the same host. 
 
 ### Detach
 
@@ -41,7 +41,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 1. Remove the volume entry in the orchestrator plugin.
 2. Remove the controller and all replica containers using the orchestrator plugin. 
 
-## Maintain volume health:
+## Main monitoring loop:
 
 The main loop of the Volume Manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
  
