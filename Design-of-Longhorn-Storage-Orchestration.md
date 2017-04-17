@@ -41,7 +41,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 1. Remove the volume entry in the orchestrator plugin.
 2. Remove the controller and all replica containers using the orchestrator plugin. 
 
-## Main monitoring loop:
+## Main monitoring loop
 
 The main loop of the Volume Manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
  
@@ -66,7 +66,7 @@ The main loop of the Volume Manager monitors all controllers on the same host. E
 
 The volume manager periodically request orchestrator plugin to remove stale replicas for the volume.
 
-### Volume state:
+### Volume state
 
 The volume manager computes the state of a volume from:
 
@@ -80,7 +80,7 @@ The volume manager computes the state of a volume from:
 * Degraded: controller exists and 1 ≤ # of RW replicas < desired number of replicas
 * Faulted: no controller, no replica or all replicas are recorded with BadTimestamp
 
-### Failure and recovery:
+### Failure and recovery
 
 Here are some typical failure scenarios and how we recover from them:
 
@@ -110,7 +110,7 @@ The volume manager calls the orchestrator plugin to manage the lifecycle of cont
 
 We implemented the Docker orchestrator using etcd key value store.
 
-## Docker orchestrator design:
+## Docker orchestrator design
 1. It builds on the local Docker API to create controller and replica containers on the same host.
 2. Docker orchestrator on one host is able to communicate with the docker orchestrators on other hosts. Container life cycle operations can be forwarded to the proper host for execution.
 3. It includes a scheduler for scheduling the replicas
