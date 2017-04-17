@@ -1,4 +1,4 @@
-## Overview
+# Overview
 The Longhorn Manager orchestrates controllers and replicas that make up the Longhorn engine. It is designed to scale to hundreds of thousands of hosts and millions of volumes.
 
 The Longhorn manager can scale because it is a global service that runs on every host in the Longhorn cluster. Each instance of the Longhorn manager runs an independent monitoring loop for all the volumes that attach to the same host.
@@ -9,7 +9,7 @@ The Longhorn manager works with an Orchestrator Plugin that actually performs th
 
 The manager is a stateless service by itself. It's up to the orchestrator to store all the states of the orchestration process.
 
-## Volume operations
+# Volume operations
 ### Create
 1. Create a new volume entry in the orchestrator plugin and create the required number of new replica containers using orchestrator plugin. All replica containers will be in stopped state.
 2. Volume will be in `detached` state.
@@ -41,7 +41,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 1. Remove the volume entry in the orchestrator plugin.
 2. Remove the controller and all replica containers using the orchestrator plugin. 
 
-## Main monitoring loop
+# Main monitoring loop
 
 The main loop of the Volume Manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
  
@@ -74,7 +74,7 @@ The volume manager computes the state of a volume from:
 2. Presence of the controller
 3. The number of RW replicas
 
-##### Volume states
+#### Volume states
 * Detached: no controller and at least one replica is good (with no BadTimestamp)
 * Healthy: controller exists and all replicas are RW
 * Degraded: controller exists and 1 ≤ # of RW replicas < desired number of replicas
@@ -101,7 +101,7 @@ StaleReplicaTimeout — period after which to cleanup bad replicas
     * All volumes become detached
     * Volumes can be re-attached when containers restart
 
-## Orchestrator plugin
+# Orchestrator plugin
 The volume manager calls the orchestrator plugin to manage the lifecycle of controller and replica containers.
 
 1. It creates, deletes, starts, and stops controller and replica containers.
