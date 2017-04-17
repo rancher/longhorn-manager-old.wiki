@@ -1,78 +1,89 @@
 # Overview
-Longhorn Manager manages the lifecycle of Longhorn Engine.
+Longhorn Manager orchestrates controllers and replicas that make up the Longhorn engine. It is designed to scale to tens of thousands to millions of volumes.
 
-It's a global service (runs on every host) that provides management API to manage Longhorn volumes. Other responsibilities are to keep the managed volumes healthy and clean up after them. 
+The Longhorn manager is a global service that runs on every host in the Longhorn cluster. It exposes the Longhorn API that can be used to manage Longhorn volumes. It is also responsible for keeping the volumes healthy and clean up after them. 
 
-It's composed of two major parts: the manager, and the orchestrator.
+The Longhorn manager works with an Orchestrator Plugin that actually performs the task of running controller and replica containers. Different orchestrator plugins will be created for Docker, Kubernetes, and Mesos, etc. (Currently only a Docker plugin has been tested.)
 
-The manager provides the REST API, to volume driver and Longhorn UI, as well as perform the high-level functions of lifecycle management, monitoring, and failure recovery.
-
-The orchestrator provides the interface to the manager for controlling the lifecycle of Longhorn Engine containers. Different orchestrator will be needed for Docker, Kubernetes, Rancher etc. Currently, we only support Docker as the orchestrator.
-
-The manager is a stateless service by itself. It's up to the orchestrator to store all the states of the volumes.
+The manager is a stateless service by itself. It's up to the orchestrator to store all the states of the orchestration process.
 
 ## Volume operations
 ### Create
-1. Create a new volume entry in the orchestrator
-2. Start all the necessary replicas according to the spec of the volume.
-3. Volume cannot be used in `Created` state. The user needs to `attach` the volume to a host to use it.
-    1. This is done automatically by volume drivers if it's used.
+1. Create a new volume entry in the orchestrator plugin.
+2. Create the required number of new replica containers using orchestrator plugin. All replica containers will be in stopped state.
+3. Controller container will not be created until the volume is attached.
+4. Volume cannot be used in `Created` state. A volume must `attach` to a host before it can be used.
 
 ### Attach
-1. Attach a volume to a specified host will create the controller of the volume, connect them to the replicas of the volume.
-2. Attach will be executed by the volume manager resides in the same host.
-3. Sequence
-    1. Stop any running replicas
-    2. Choose the good replica to connect with the controller.
-    3. If there is no good replica, replicas with the most recent BadTimestamp will be used to create the controller.
-    4. Start the replicas to be used with controller
-    5. Create the controller with the replica
-    6. Wait until device is up on the host
-    7. Start monitoring the health of volume.
+1. Attach a volume to a specified host will create the controller of the volume and connect the controller to the replicas of the volume.
+2. The attach call may be issued to the volume manager running on any host, but it will be forwarded and executed by the volume manager that resides on the host the volume is attached.
+3. The sequence of operations during an attach operation
+    1. Stop any running replicas. This forces the volume to detach from any other host it might be attached.
+    2. Select a set of replicas to use:
+        1. A good replia is a replia with no Badtimestamp. If there is at least one good replica, use good replicas.
+        2. If there is no good replia, use the replica with the most recent BadTimeStamp.
+    3. Start the selected set of replicas.
+    4. Create the controller and connect it to the selected set of replicas.
+    5. Wait for the Longhorn engine front-end (TCMU or tgt) to create the Longhorn device on the host.
+    6. Start monitoring the controller (see Maintain volume health). 
 
 ### Detach
+
 1. If the controller is running:
     1. Stop monitoring the controller. 
     2. Stop and remove the controller. 
 2. Stop the replicas (without destroying them). 
 
 ### Delete
-1. Remove the volume entry in the orchestrator.
-2. Remove the controller and all replicas. 
+
+1. Remove the volume entry in the orchestrator plugin.
+2. Remove the controller and all replica containers using the orchestrator plugin. 
 
 ## Maintain volume health:
-Volume Manager monitors all controllers on the same host. Every 5 seconds it checked the controller for replicas’ status. 
-1. If any replicas are in ERR state
+
+The main loop of the Volume Manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
+ 
+1. If any replicas are in ERR state:
     * Remove ERR replicas from controller
-    * Mark the bad replicas using Orchestrator Plugin
+    * Use Orchestrator Plugin to set BadTimestamp on the replica
     * Stop the replica if it's not already stopped
-2. If at least one replica in RW state and any replica is in WO state:
-    * Skip the checking since we can only rebuild one replica(WO) at one time
-3. If all replicas are good but the number is smaller than the volume’s NumberOfReplicas.
-    * Obtain a new replica (from Orchestrator Plugin). 
-    * Add the new replica to the Controller in a new thread. 
-    * Wait for the new replica to show up (in the controller status)
+2. If there are at least one replica in RW state and one replica is in WO state:
+    * We are in the process of rebuilding a replica. Just continue to loop.
+3. If all replicas are good but the number is smaller than the volume’s desired number of replicas:
+    * Obtain a new replica (from orchestrator plugin). 
+    * Add the new replica to the controller in a new thread, so the rebuild process does not block the main loop. 
+    * Wait for the new replica to show up in the controller status.
 4. If there are no good replicas: 
     * Stop monitoring the controller.
     * Stop and remove the controller. 
-    * Stop the replicas (without destroying them).
-5. If the number of good replicas is greater than the volume’s NumberOfReplicas:
+    * Stop the replicas but not destroy the replicas.
+5. If the number of good replicas is greater than the volume’s desired number of replicas:
     * Log it as a bug, and notify the admin
 
 ### Clean up
-Periodically request Orchestrator Plugin to remove stale replicas for the volume.
+
+The volume manager periodically request orchestrator plugin to remove stale replicas for the volume.
 
 ### Volume state:
-Volume Manager computes the state of a volume from NumberOfReplicas value, the presence of the controller and the number of good (RW) replicas. 
+
+The volume Manager computes the state of a volume from:
+
+1. Desired number of replicas
+2. Presence of the controller
+3. The number of RW replicas
 
 ##### States
-* Created: no controller and no replica
 * Detached: no controller and at least one replica is good (with no BadTimestamp)
 * Healthy: controller exists and all replicas are RW
-* Degraded: controller exists and 1 ≤ # of RW replicas < NumberOfReplicas
-* Faulted: no controller and all replicas are recorded with BadTimestamp
+* Degraded: controller exists and 1 ≤ # of RW replicas < desired number of replicas
+* Faulted: no controller, no replica or all replicas are recorded with BadTimestamp
 
 ### Failure and recovery:
+
+Here are some typical failure scenarios and how we recover from them:
+
+StaleReplicaTimeout — period after which to cleanup bad replicas
+
 * A replica becomes inaccessible or fails an IO operation
     * the replica is recorded as a bad replica
     * the replica is cleaned up after the StaleReplicaTimeout has passed
@@ -89,17 +100,17 @@ Volume Manager computes the state of a volume from NumberOfReplicas value, the p
     * Volumes can be re-attached when containers restart
 
 # Orchestrator Plugin
-It's the interface for the manager to control the lifecycle of longhorn containers.
-1. It has abilities to create/delete/start/stop the Longhorn Engine containers.
-2. It will update the state of each container after the create/delete/start/stop operation performed.
-3. It's stateful and knows the state of volume in general.
-    * It's done either through the orchestrator itself or using a key value store.
+The volume manager calls the orchestrator plugin to manage the lifecycle of controller and replica containers.
 
-We've implemented the Docker orchestrator with etcd key value store support.
+1. It creates, deletes, starts, and stops controller and replica containers.
+2. It tracks the state of each container throughout the container lifecycle.
+3. It tracks the state of the volume, such as BadTimestamp.
+
+We implemented the Docker orchestrator using etcd key value store.
 
 ## Docker orchestrator design:
 1. It's operated using local docker API. The orchestrator on each node is responsible for the containers on the same node only.
 2. Docker orchestrator on one node is able to communicate with the docker orchestrators on the other nodes. All the container lifecycle operations will be transferred to the proper node for execution.
 3. It includes a scheduler for scheduling the replicas
-    1. It's better for the replicas to be on the different hosts if possible
-    2. It will be able to do storage space and IOPS based scheduling in the future.
+    1. It uses host anti-affinity to schedule replica containers
+    2. We will add capacity and IOPS-based scheduling in the future
