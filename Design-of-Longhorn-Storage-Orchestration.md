@@ -22,8 +22,8 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 3. The sequence of operations during an attach operation
     1. Stop any running replicas. This forces the volume to detach from any other host it might be attached.
     2. Select a set of replicas to use:
-        1. A good replia is a replia with no Badtimestamp. If there is at least one good replica, use good replicas.
-        2. If there is no good replia, use the replica with the most recent BadTimeStamp.
+        1. A good replia is a replia with no BadTimestamp. If there is at least one good replica, use good replicas.
+        2. If there is no good replia, use the replica with the most recent BadTimestamp.
     3. Start the selected set of replicas.
     4. Create the controller and connect it to the selected set of replicas.
     5. Wait for the Longhorn engine front-end (TCMU or tgt) to create the Longhorn device on the host.
@@ -47,7 +47,7 @@ The main loop of the Volume Manager monitors all controllers on the same host. E
  
 1. If any replicas are in ERR state:
     * Remove ERR replicas from controller
-    * Use Orchestrator Plugin to set BadTimestamp on the replica
+    * Use orchestrator plugin to set BadTimestamp on the replica
     * Stop the replica if it's not already stopped
 2. If there are at least one replica in RW state and one replica is in WO state:
     * We are in the process of rebuilding a replica. Just continue to loop.
@@ -68,13 +68,13 @@ The volume manager periodically request orchestrator plugin to remove stale repl
 
 ### Volume state:
 
-The volume Manager computes the state of a volume from:
+The volume manager computes the state of a volume from:
 
 1. Desired number of replicas
 2. Presence of the controller
 3. The number of RW replicas
 
-##### States
+##### Volume states
 * Detached: no controller and at least one replica is good (with no BadTimestamp)
 * Healthy: controller exists and all replicas are RW
 * Degraded: controller exists and 1 ≤ # of RW replicas < desired number of replicas
@@ -111,8 +111,8 @@ The volume manager calls the orchestrator plugin to manage the lifecycle of cont
 We implemented the Docker orchestrator using etcd key value store.
 
 ## Docker orchestrator design:
-1. It's operated using local docker API. The orchestrator on each node is responsible for the containers on the same node only.
-2. Docker orchestrator on one node is able to communicate with the docker orchestrators on the other nodes. All the container lifecycle operations will be transferred to the proper node for execution.
+1. It builds on the local Docker API to create controller and replica containers on the same host.
+2. Docker orchestrator on one host is able to communicate with the docker orchestrators on other hosts. Container life cycle operations can be forwarded to the proper host for execution.
 3. It includes a scheduler for scheduling the replicas
     1. It uses host anti-affinity to schedule replica containers
     2. We will add capacity and IOPS-based scheduling in the future
