@@ -101,7 +101,7 @@ StaleReplicaTimeout — period after which to cleanup bad replicas
     * All volumes become detached
     * Volumes can be re-attached when containers restart
 
-## Orchestrator Plugin
+## Orchestrator plugin
 The volume manager calls the orchestrator plugin to manage the lifecycle of controller and replica containers.
 
 1. It creates, deletes, starts, and stops controller and replica containers.
