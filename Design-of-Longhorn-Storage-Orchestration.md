@@ -43,7 +43,7 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 
 # Main monitoring loop
 
-The main loop of the Volume Manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
+The main loop of the volume manager monitors all controllers on the same host. Every 5 seconds it checks the controller for the status of the replicas.
  
 1. If any replicas are in ERR state:
     * Remove ERR replicas from controller
@@ -106,7 +106,7 @@ The volume manager calls the orchestrator plugin to manage the lifecycle of cont
 
 1. It creates, deletes, starts, and stops controller and replica containers.
 2. It tracks the state of each container throughout the container lifecycle.
-3. It tracks the state of the volume, such as BadTimestamp.
+3. It tracks the state of the volume, such as BadTimestamp. It is able to tell, for example, if a controller or replica container is stale.
 
 We implemented the Docker orchestrator using etcd key value store.
 
