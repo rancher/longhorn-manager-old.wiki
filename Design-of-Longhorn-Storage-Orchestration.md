@@ -1,5 +1,5 @@
 # Overview
-Longhorn Manager orchestrates controllers and replicas that make up the Longhorn engine. It is designed to scale to tens of thousands to millions of volumes.
+Longhorn Manager orchestrates controllers and replicas that make up the Longhorn engine. It is designed to scale to tens of thousands of hosts and millions of volumes.
 
 The Longhorn manager is a global service that runs on every host in the Longhorn cluster. It exposes the Longhorn API that can be used to manage Longhorn volumes. It is also responsible for keeping the volumes healthy and clean up after them. 
 
