@@ -1,4 +1,4 @@
-# Overview
+## Overview
 The Longhorn Manager orchestrates controllers and replicas that make up the Longhorn engine. It is designed to scale to hundreds of thousands of hosts and millions of volumes.
 
 The Longhorn manager can scale because it is a global service that runs on every host in the Longhorn cluster. Each instance of the Longhorn manager runs an independent monitoring loop for all the volumes that attach to the same host.
@@ -101,7 +101,7 @@ StaleReplicaTimeout — period after which to cleanup bad replicas
     * All volumes become detached
     * Volumes can be re-attached when containers restart
 
-# Orchestrator Plugin
+## Orchestrator Plugin
 The volume manager calls the orchestrator plugin to manage the lifecycle of controller and replica containers.
 
 1. It creates, deletes, starts, and stops controller and replica containers.
@@ -110,7 +110,7 @@ The volume manager calls the orchestrator plugin to manage the lifecycle of cont
 
 We implemented the Docker orchestrator using etcd key value store.
 
-## Docker orchestrator design
+### Docker orchestrator design
 1. It builds on the local Docker API to create controller and replica containers on the same host.
 2. Docker orchestrator on one host is able to communicate with the docker orchestrators on other hosts. Container life cycle operations can be forwarded to the proper host for execution.
 3. It includes a scheduler for scheduling the replicas
