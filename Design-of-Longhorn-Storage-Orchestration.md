@@ -11,10 +11,10 @@ The manager is a stateless service by itself. It's up to the orchestrator to sto
 
 ## Volume operations
 ### Create
-1. Create a new volume entry in the orchestrator plugin.
-2. Create the required number of new replica containers using orchestrator plugin. All replica containers will be in stopped state.
+1. Create a new volume entry in the orchestrator plugin and create the required number of new replica containers using orchestrator plugin. All replica containers will be in stopped state.
+2. Volume will be in `detached` state.
 3. Controller container will not be created until the volume is attached.
-4. Volume cannot be used in `Created` state. A volume must `attach` to a host before it can be used.
+4. Volume cannot be used in `detached` state. A volume must `attach` to a host before it can be used.
 
 ### Attach
 1. Attach a volume to a specified host will create the controller of the volume and connect the controller to the replicas of the volume.
