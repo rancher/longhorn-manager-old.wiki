@@ -139,7 +139,6 @@ Output example:
   "actions": {
     "bgTaskQueue": "http://localhost:9500/v1/volumes/vol1?action=bgTaskQueue",
     "detach": "http://localhost:9500/v1/volumes/vol1?action=detach",
-    "latestBgTaskStatus": "http://localhost:9500/v1/volumes/vol1?action=latestBgTaskStatus",
     "recurringUpdate": "http://localhost:9500/v1/volumes/vol1?action=recurringUpdate",
     "replicaRemove": "http://localhost:9500/v1/volumes/vol1?action=replicaRemove",
     "snapshotBackup": "http://localhost:9500/v1/volumes/vol1?action=snapshotBackup",
@@ -396,41 +395,36 @@ Input example:
 }
 ```
 
-### `latestBgTaskStatus`
-
-Get the status of the latest background task (currently, only backups). The task may be in progress, finished successfully (`err` is null) or with an error. If no tasks were performed since the volume was attached, the output is empty. 
-
-Output example:
-
-```json
-{
-  "actions": { },
-  "err": null,
-  "finished": "2017-04-15T03:00:20Z",
-  "id": "1",
-  "links": {
-    "self": "http://localhost:9500/v1/bgtasks/1"
-    },
-  "num": 1,
-  "started": "2017-04-15T03:00:20Z",
-  "submitted": "2017-04-15T03:00:20Z",
-  "task": {
-    "backupTarget": "nfs://172.17.0.4:/opt/backupstore",
-    "snapshot": "snap1"
-  },
-  "type": "bgTask"
-}
-```
-
 ### `bgTaskQueue`
 
-Get the current queue of submitted background tasks. The task queue is kept in memory of the Longhorn Manager instance on the same host where the volume is attached. If that instance is lost (for any reason), the current executing task and the task queue are gone with it.
+Get the current queue of submitted background tasks (currently, only backups). A task may be in progress, finished successfully (`err` is null) or with an error.
+
+The head of the queue is the last run task (if any), the next element is the currently running task (if any). The rest of the queue is pending tasks.
+
+The task queue is kept in memory of the Longhorn Manager instance on the same host where the volume is attached. If that instance is lost (for any reason), the current executing task and the task queue are gone with it.
 
 Output example:
 
 ```json
 {
   "data": [
+    {
+      "actions": { },
+      "err": null,
+      "finished": "2017-04-15T03:00:20Z",
+      "id": "1",
+      "links": {
+        "self": "http://localhost:9500/v1/bgtasks/1"
+        },
+      "num": 1,
+      "started": "2017-04-15T03:00:20Z",
+      "submitted": "2017-04-15T03:00:20Z",
+      "task": {
+        "backupTarget": "nfs://172.17.0.4:/opt/backupstore",
+        "snapshot": "snap1"
+      },
+      "type": "bgTask"
+    }
     //...
   ],
   "links": {
